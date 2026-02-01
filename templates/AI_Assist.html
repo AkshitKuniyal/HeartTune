@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assist | HealthCare AI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Luxury Color Palette */
+        :root {
+            --deep-navy: #0a1931;
+            --rich-gold: #d4af37;
+            --soft-ivory: #f8f4e9;
+            --warm-cream: #f5f1e6;
+            --dark-charcoal: #2c2c2c;
+            --light-gold: #f4e4a6;
+            --platinum: #e5e4e2;
+            --bronze: #cd7f32;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--soft-ivory) 0%, var(--warm-cream) 100%);
+            color: var(--dark-charcoal);
+            line-height: 1.7;
+            min-height: 100vh;
+            display: flex;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Subtle background pattern */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(212, 175, 55, 0.03) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(212, 175, 55, 0.03) 0%, transparent 20%);
+            z-index: -1;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(165deg, var(--deep-navy) 0%, #1a2a4a 100%);
+            color: var(--platinum);
+            padding: 2.5rem 1.8rem;
+            height: 100vh;
+            position: fixed;
+            box-shadow: 8px 0 25px rgba(10, 25, 49, 0.15);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            margin-bottom: 3rem;
+            font-weight: 600;
+            font-size: 1.5rem;
+            font-family: 'Playfair Display', serif;
+            position: relative;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .logo i {
+            margin-right: 12px;
+            font-size: 2rem;
+            color: var(--rich-gold);
+        }
+
+
+        .sidebar-options {
+            margin-top: 1.5rem;
+        }
+
+        .sidebar-option {
+            display: flex;
+            align-items: center;
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 0.8rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-option::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.1), transparent);
+            transition: left 0.7s ease;
+        }
+
+        .sidebar-option:hover::before {
+            left: 100%;
+        }
+
+        .sidebar-option:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(8px);
+            border-color: rgba(212, 175, 55, 0.3);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-option i {
+            margin-right: 15px;
+            font-size: 1.3rem;
+            color: var(--light-gold);
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-option:hover i {
+            color: var(--rich-gold);
+            transform: scale(1.1);
+        }
+
+        .sidebar-option.active {
+            background: rgba(212, 175, 55, 0.15);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.2);
+        }
+
+        .sidebar-option.active i {
+            color: var(--rich-gold);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .ai-assist-container {
+            width: 100%;
+            max-width: 900px;
+            text-align: center;
+        }
+
+        .ai-header {
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .ai-header h1 {
+            font-size: 3.2rem;
+            font-family: 'Playfair Display', serif;
+            color: var(--deep-navy);
+            margin-bottom: 1.5rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .ai-header h1::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(to right, var(--rich-gold), var(--bronze));
+            border-radius: 2px;
+        }
+
+        .ai-header p {
+            font-size: 1.3rem;
+            color: var(--dark-charcoal);
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.8;
+            font-weight: 300;
+        }
+
+        .ai-widget-container {
+            min-width: 100%;
+            min-height: 100px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(10, 25, 49, 0.1);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            transition: all 0.4s ease;
+        }
+
+        .ai-widget-container:hover {
+            box-shadow: 0 20px 40px rgba(10, 25, 49, 0.15);
+            transform: translateY(-5px);
+        }
+
+        .ai-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .ai-feature {
+            background: linear-gradient(145deg, #ffffff, #f5f1e6);
+            border-radius: 15px;
+            padding: 2.2rem 1.8rem;
+            box-shadow: 0 10px 25px rgba(10, 25, 49, 0.08);
+            transition: all 0.4s ease;
+            border: 1px solid rgba(212, 175, 55, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ai-feature::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--rich-gold), var(--bronze));
+        }
+
+        .ai-feature:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(10, 25, 49, 0.12);
+        }
+
+        .ai-feature i {
+            font-size: 2.5rem;
+            color: var(--rich-gold);
+            margin-bottom: 1.5rem;
+            display: inline-block;
+            padding: 15px;
+            border-radius: 12px;
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        .ai-feature h3 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            color: var(--deep-navy);
+            font-family: 'Playfair Display', serif;
+        }
+
+        .ai-feature p {
+            color: var(--dark-charcoal);
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1100px) {
+            .sidebar {
+                width: 240px;
+            }
+            .main-content {
+                margin-left: 240px;
+                padding: 2.5rem;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 220px;
+            }
+            .main-content {
+                margin-left: 220px;
+                padding: 2rem;
+            }
+            .ai-header h1 {
+                font-size: 2.8rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 1.8rem;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 2rem;
+            }
+            .sidebar-options {
+                display: flex;
+                justify-content: space-around;
+                margin-top: 1.5rem;
+            }
+            .sidebar-option {
+                margin-bottom: 0;
+                flex: 1;
+                margin: 0 0.5rem;
+                justify-content: center;
+                padding: 1rem;
+            }
+            .ai-header h1 {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .sidebar-options {
+                flex-direction: column;
+            }
+            .sidebar-option {
+                margin: 0.5rem 0;
+            }
+            .ai-features {
+                grid-template-columns: 1fr;
+            }
+            .ai-header h1 {
+                font-size: 2.2rem;
+            }
+            .ai-header p {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-heartbeat"></i>
+            <span>HeartTune AI</span>
+        </div>
+        
+        <div class="sidebar-options">
+            <a href="{{ url_for('homepage') }}" class="sidebar-option" style="text-decoration: none;color: inherit;">
+                <i class="fas fa-stethoscope"></i>
+                <span>Start Checkup</span>
+            </a>
+
+            <a href="{{ url_for('AI') }}" class="sidebar-option active" style="text-decoration: none;color: inherit;">
+                <i class="fas fa-robot"></i>
+                <span>AI Assist</span>
+            <a href="{{ url_for('reports') }}" class="sidebar-option "  style="text-decoration: none;color: inherit;">
+        <i class="fas fa-file-medical"></i>
+        <span>Reports</span>
+    </a>
+           
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="ai-assist-container">
+            <div class="ai-header">
+                <h1>AI Assist</h1>
+                <p>Your premium healthcare AI assistant. Experience personalized medical guidance with the sophistication of luxury concierge service.</p>
+            </div>
+            
+            <div class="ai-widget-container">
+                <iframe id="JotFormIFrame-019943b67ada7d0e913c1785728db6c86ffa"
+                  title="Corin: Healthcare AI Assistant" onload="window.parent.scrollTo(0,0)"
+                  allowtransparency="true" allow="geolocation; microphone; camera; fullscreen"
+                  src="https://agent.jotform.com/019943b67ada7d0e913c1785728db6c86ffa?embedMode=iframe&background=1&shadow=1"
+                  frameborder="0" style="
+                    max-width:100%;
+                    height:688px;
+                    border:none;
+                    width:100%;
+                  " scrolling="no">
+                </iframe>
+            </div>
+            
+            
+        </div>
+    </div>
+
+    <script>
+        // Simple interactivity for sidebar options
+        document.querySelectorAll('.sidebar-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelector('.sidebar-option.active')?.classList.remove('active');
+                this.classList.add('active');
+            });
+        });
+    </script>
+    
+    <script src='https://cdn.jotfor.ms/s/umd/latest/for-form-embed-handler.js'></script>
+    <script>
+        window.jotformEmbedHandler("iframe[id='JotFormIFrame-019943b67ada7d0e913c1785728db6c86ffa']",
+            "https://www.jotform.com")
+    </script>
+</body>
+</html>
