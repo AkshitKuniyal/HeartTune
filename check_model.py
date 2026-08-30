@@ -1,34 +1,62 @@
 import joblib
 import pandas as pd
 import numpy as np
+from model_utils import preprocess_input, prepare_features, apply_clinical_rules_correction
 
 def check_model_behavior():
-    # Load the model
+    # Load model artifacts
     artifacts = joblib.load('model_artifacts.joblib')
     model = artifacts['model']
+    feature_names = artifacts['feature_names']
     
-    print("🔍 Analyzing Model Behavior...")
+    print("🔍 Analyzing Corrected Model & Pipeline Behavior...")
     
-    # Test extreme cases
+    # Test extreme cases using frontend keys
     test_cases = [
-        ("Very Low Risk", [35, 0, 0, 110, 180, 0, 0, 175, 0, 0.0, 2, 0, 3]),
-        ("Low Risk", [45, 0, 0, 120, 200, 0, 0, 160, 0, 0.5, 2, 0, 3]),
-        ("Moderate Risk", [58, 1, 1, 145, 260, 0, 1, 140, 0, 1.5, 1, 1, 7]),
-        ("High Risk", [67, 1, 3, 180, 320, 1, 2, 110, 1, 3.8, 0, 3, 6]),
-        ("Very High Risk", [70, 1, 3, 190, 350, 1, 2, 100, 1, 4.5, 0, 3, 6])
+        ("Very Low Risk (35F, perfect vitals)", {
+            "Age": 35, "Sex": 0, "Chest_pain_type": 0, "BP": 110, "Cholesterol": 180,
+            "FBS_over_120": 0, "EKG_results": 0, "Max_HR": 175, "Exercise_angina": 0,
+            "ST_depression": 0.0, "Slope_of_ST": 2, "Number_of_vessels_fluro": 0, "Thallium": 3
+        }),
+        ("Low Risk (45F, normal)", {
+            "Age": 45, "Sex": 0, "Chest_pain_type": 0, "BP": 120, "Cholesterol": 200,
+            "FBS_over_120": 0, "EKG_results": 0, "Max_HR": 160, "Exercise_angina": 0,
+            "ST_depression": 0.5, "Slope_of_ST": 2, "Number_of_vessels_fluro": 0, "Thallium": 3
+        }),
+        ("Moderate Risk (58M, some flags)", {
+            "Age": 58, "Sex": 1, "Chest_pain_type": 1, "BP": 145, "Cholesterol": 260,
+            "FBS_over_120": 0, "EKG_results": 1, "Max_HR": 140, "Exercise_angina": 0,
+            "ST_depression": 1.5, "Slope_of_ST": 1, "Number_of_vessels_fluro": 1, "Thallium": 7
+        }),
+        ("High Risk (67M, multiple flags)", {
+            "Age": 67, "Sex": 1, "Chest_pain_type": 3, "BP": 180, "Cholesterol": 320,
+            "FBS_over_120": 1, "EKG_results": 2, "Max_HR": 110, "Exercise_angina": 1,
+            "ST_depression": 3.8, "Slope_of_ST": 0, "Number_of_vessels_fluro": 3, "Thallium": 6
+        }),
+        ("Very High Risk (70M, worst case)", {
+            "Age": 70, "Sex": 1, "Chest_pain_type": 3, "BP": 190, "Cholesterol": 350,
+            "FBS_over_120": 1, "EKG_results": 2, "Max_HR": 100, "Exercise_angina": 1,
+            "ST_depression": 4.5, "Slope_of_ST": 0, "Number_of_vessels_fluro": 3, "Thallium": 6
+        })
     ]
     
-    feature_names = ['age', 'sex', 'cp', 'trestbps', 'chol', 'fbs', 'restecg', 'thalach', 'exang', 'oldpeak', 'slope', 'ca', 'thal']
-    
-    for case_name, features in test_cases:
-        df = pd.DataFrame([features], columns=feature_names)
-        probability = model.predict_proba(df)[0][1]
-        prediction = model.predict(df)[0]
+    for case_name, raw_data in test_cases:
+        # Preprocess input (maps keys and encodes Thallium correctly)
+        input_data = preprocess_input(raw_data)
+        
+        # Prepare features for RandomForest
+        df_input = prepare_features(input_data, feature_names)
+        
+        # ML Raw Probability
+        ml_probability = model.predict_proba(df_input)[0][1]
+        
+        # Final Probability with clinical overrides
+        final_probability = apply_clinical_rules_correction(ml_probability, input_data)
         
         print(f"\n{case_name}:")
-        print(f"  Probability: {probability:.3f} ({probability*100:.1f}%)")
-        print(f"  Prediction: {prediction} ({'Disease' if prediction == 1 else 'No Disease'})")
-        print(f"  Key Features - Age: {features[0]}, CP: {features[2]}, BP: {features[3]}, MaxHR: {features[7]}")
+        print(f"  Raw ML Prob       : {ml_probability*100:.1f}%")
+        print(f"  Final Clinical Prob: {final_probability*100:.1f}%")
+        print(f"  Prediction         : {'DISEASE' if final_probability > 0.5 else 'HEALTHY'}")
 
 if __name__ == "__main__":
     check_model_behavior()

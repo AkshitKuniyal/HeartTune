@@ -51,7 +51,12 @@ def preprocess_input(data):
         if frontend_name in data:
             try:
                 value = data[frontend_name]
-                if frontend_name in ['ST_depression']:
+                if frontend_name == 'Thallium':
+                    # Map frontend values (3: Normal, 6: Fixed, 7: Reversible)
+                    # to dataset values (2: Normal, 1: Fixed, 3: Reversible)
+                    thal_map = {3: 2, 6: 1, 7: 3}
+                    processed_data[dataset_name] = thal_map.get(int(value), 2)
+                elif frontend_name in ['ST_depression']:
                     processed_data[dataset_name] = float(value)
                 else:
                     processed_data[dataset_name] = int(value)
@@ -78,67 +83,55 @@ def prepare_features(input_data, feature_names):
 
 def apply_clinical_rules_correction(ml_probability, input_data):
     """
-    Apply clinical knowledge to correct the ML model's probabilities
-    since the dataset has reversed relationships
+    Apply clinical guidelines as a calibration buffer and safety net to the ML model's probabilities.
+    Since the ML model is now trained in the correct direction, clinical rules act as adjustments.
     """
-    clinical_score = 0.0
+    adjustment = 0.0
     
-    # Age factor (older = higher risk in real world)
+    # Age factor (older = higher risk)
     age = input_data.get('age', 50)
     if age > 65:
-        clinical_score += 0.4
+        adjustment += 0.10
     elif age > 55:
-        clinical_score += 0.3
-    elif age > 45:
-        clinical_score += 0.2
+        adjustment += 0.05
     elif age <= 35:
-        clinical_score -= 0.3  # Young = lower risk
+        adjustment -= 0.10  # Young = lower risk
     
-    # Blood pressure (higher = higher risk in real world)
+    # Blood pressure factor
     bp = input_data.get('trestbps', 120)
-    if bp > 180:
-        clinical_score += 0.3
-    elif bp > 160:
-        clinical_score += 0.2
-    elif bp > 140:
-        clinical_score += 0.1
-    elif bp <= 120:
-        clinical_score -= 0.1  # Low BP = lower risk
+    if bp > 170:
+        adjustment += 0.10
+    elif bp > 145:
+        adjustment += 0.05
+    elif bp <= 110:
+        adjustment -= 0.05
     
-    # Cholesterol (higher = higher risk in real world)
+    # Cholesterol factor
     chol = input_data.get('chol', 200)
-    if chol > 300:
-        clinical_score += 0.3
-    elif chol > 240:
-        clinical_score += 0.2
-    elif chol > 200:
-        clinical_score += 0.1
+    if chol > 280:
+        adjustment += 0.08
     elif chol <= 180:
-        clinical_score -= 0.1  # Low cholesterol = lower risk
+        adjustment -= 0.05
     
-    # Chest pain type (typical angina = higher risk)
+    # Combine ML probability with clinical adjustment
+    final_probability = ml_probability + adjustment
+    
+    # Safety Net: absolute clinical indicators (high probability floor if present)
     cp = input_data.get('cp', 0)
-    if cp == 3:  # Typical angina
-        clinical_score += 0.3
-    elif cp == 1 or cp == 2:  # Atypical or non-anginal
-        clinical_score += 0.1
+    ca = input_data.get('ca', 0)
+    oldpeak = input_data.get('oldpeak', 0.0)
+    exang = input_data.get('exang', 0)
     
-    # ST depression (higher = higher risk)
-    oldpeak = input_data.get('oldpeak', 0)
-    if oldpeak > 2.0:
-        clinical_score += 0.3
-    elif oldpeak > 1.0:
-        clinical_score += 0.2
-    elif oldpeak > 0.5:
-        clinical_score += 0.1
-    
-    # Combine ML probability with clinical rules
-    # Weight clinical rules more heavily since ML learned backwards patterns
-    final_probability = (ml_probability * 0.3) + (clinical_score * 0.7)
-    
-    # Ensure probability stays in valid range
+    # If severe EKG abnormalities, chest pain, or blocked major vessels, establish risk floor
+    if cp == 3 or ca >= 2 or oldpeak > 3.0 or exang == 1:
+        final_probability = max(final_probability, 0.70)
+    elif cp == 0 and ca == 0 and oldpeak < 0.5:
+        # If asymptomatic, no blocked vessels, low ST depression -> lower risk ceiling
+        final_probability = min(final_probability, 0.35)
+        
+    # Ensure probability stays in valid range [0.05, 0.95]
     final_probability = max(0.05, min(0.95, final_probability))
     
-    print(f"🔬 Clinical Correction: ML={ml_probability:.3f}, Clinical={clinical_score:.3f}, Final={final_probability:.3f}")
+    print(f"🔬 Clinical Correction: ML={ml_probability:.3f}, Adj={adjustment:+.3f}, Final={final_probability:.3f}")
     
     return final_probability

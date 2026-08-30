@@ -3,7 +3,7 @@ from sklearn.preprocessing import StandardScaler
 import os
 import logging
 from datetime import datetime
-from openai import OpenAI 
+
 import json
 import sqlite3
 from datetime import datetime
@@ -369,21 +369,53 @@ def export_report_pdf(report_id):
     
     # Recommendations
     story.append(Paragraph("RECOMMENDATIONS", heading_style))
+    recommendations = []
+    
+    # 1. Primary Recommendation based on Risk
     if report['prediction'] == 1:
-        recommendations = [
-            "Consult with a cardiologist for comprehensive evaluation",
-            "Consider additional diagnostic tests as recommended by your physician",
-            "Monitor blood pressure and cholesterol levels regularly",
-            "Adopt heart-healthy lifestyle changes",
-            "Follow up with healthcare provider within 2 weeks"
-        ]
+        recommendations.append("Immediate Cardiologist Consultation: Schedule a diagnostic review with a cardiologist for a comprehensive cardiac evaluation.")
     else:
-        recommendations = [
-            "Maintain regular health checkups",
-            "Continue heart-healthy lifestyle practices",
-            "Monitor risk factors annually",
-            "Consult healthcare provider for any new symptoms"
-        ]
+        recommendations.append("Routine Cardiovascular Screening: Maintain your healthy baseline and coordinate standard annual physical checkups.")
+        
+    # 2. Blood Pressure
+    bp = int(patient_data.get('BP', 120))
+    if bp > 140:
+        recommendations.append("Blood Pressure: Stage 2 Hypertension observed. Consult your physician regarding pharmacotherapy and limit sodium to <1,500 mg daily.")
+    elif bp > 120:
+        recommendations.append("Blood Pressure: Elevated BP observed. Target sodium reduction and increase potassium-rich dietary options.")
+        
+    # 3. Cholesterol
+    chol = int(patient_data.get('Cholesterol', 200))
+    if chol > 240:
+        recommendations.append("Lipid Panel: High cholesterol observed. A lipid-lowering therapy evaluation is advised; minimize saturated fats.")
+    elif chol > 200:
+        recommendations.append("Lipid Panel: Borderline cholesterol. Focus on oatmeal, legumes, and soluble fibers to naturally lower lipids.")
+        
+    # 4. Blood Sugar
+    fbs = int(patient_data.get('FBS_over_120', 0))
+    if fbs == 1:
+        recommendations.append("Glycemic Index: Fasting blood sugar is elevated. Discuss pre-diabetes screening (HbA1c) with your primary physician.")
+        
+    # 5. Exercise / Exertional Ischemia
+    exang = int(patient_data.get('Exercise_angina', 0))
+    thal = int(patient_data.get('Thallium', 3))
+    oldpeak = float(patient_data.get('ST_depression', 0.0))
+    
+    if exang == 1 or thal == 7 or oldpeak > 1.5:
+        recommendations.append("Physical Exercise: Warning: Indicators of exertional ischemia present. Avoid strenuous self-guided exercise until cleared by stress testing.")
+    else:
+        age_val = int(patient_data.get('Age', 50))
+        target_min = round((220 - age_val) * 0.6)
+        target_max = round((220 - age_val) * 0.75)
+        recommendations.append(f"Physical Exercise: Maintain 150 mins of moderate aerobic training weekly. Target heart rate: {target_min}-{target_max} bpm.")
+        
+    # 6. LVH (Left Ventricular Hypertrophy)
+    restecg = int(patient_data.get('EKG_results', 0))
+    if restecg == 2:
+        recommendations.append("EKG Findings: LVH observed. Chronic high BP must be aggressively managed to prevent or reverse heart chamber thickening.")
+        
+    # 7. Stress
+    recommendations.append("Stress Management: Incorporate mindfulness, deep breathing, or yoga to lower baseline arterial tension.")
     
     for rec in recommendations:
         story.append(Paragraph(f"• {rec}", normal_style))
@@ -519,18 +551,22 @@ def debug_db():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
-if __name__ == '__main__':
-    # Initialize database first
+# Initialize database and model at module level for Vercel
+init_db()
+
+# Verify database was created
+if not check_db():
+    print("❌ Database setup failed! Creating fresh database...")
+    if os.path.exists('heart_reports.db'):
+        os.remove('heart_reports.db')
     init_db()
-    
-    # Verify database was created
-    if not check_db():
-        print("❌ Database setup failed! Creating fresh database...")
-        if os.path.exists('heart_reports.db'):
-            os.remove('heart_reports.db')
-        init_db()
-    
-    # Then initialize model
-    initialize_model()
+
+# Initialize model
+initialize_model()
+
+if __name__ == '__main__':
     print(f"🚀 Flask app starting with: {model_status}")
     app.run(debug=True, host='0.0.0.0', port=5000)
+
+# For Vercel serverless deployment
+app = app

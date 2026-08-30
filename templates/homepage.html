@@ -303,15 +303,17 @@
         /* Stats Grid */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1.8rem;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
             margin-bottom: 2.5rem;
+            margin-top: 0.5rem;
+            align-items: stretch;
         }
 
         .stat-card {
             background: linear-gradient(145deg, #ffffff, #f5f1e6);
             border-radius: 16px;
-            padding: 1.8rem;
+            padding: 1.6rem 1.8rem;
             box-shadow: 0 10px 25px rgba(10, 25, 49, 0.08);
             display: flex;
             align-items: center;
@@ -319,6 +321,7 @@
             border: 1px solid rgba(212, 175, 55, 0.15);
             position: relative;
             overflow: hidden;
+            min-height: 100px;
         }
 
         .stat-card::before {
@@ -520,10 +523,11 @@
         }
 
         .form-group .description {
-            font-size: 0.85rem;
-            color: var(--dark-charcoal);
+            font-size: 0.88rem;
+            color: #3a3a4a;
             margin-bottom: 0.8rem;
-            opacity: 0.7;
+            opacity: 0.88;
+            font-weight: 500;
         }
 
         .form-group input,
@@ -951,6 +955,85 @@
             line-height: 1.6;
         }
 
+        /* Medical Disclaimer Banner */
+        .medical-disclaimer-banner {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            background: linear-gradient(135deg, rgba(114, 47, 55, 0.08), rgba(220, 38, 38, 0.05));
+            border: 1px solid rgba(114, 47, 55, 0.25);
+            border-left: 4px solid var(--burgundy);
+            border-radius: 12px;
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 2rem;
+            animation: fadeIn 0.6s ease;
+        }
+
+        .medical-disclaimer-banner .banner-icon {
+            font-size: 1.4rem;
+            color: var(--burgundy);
+            flex-shrink: 0;
+            margin-top: 0.1rem;
+        }
+
+        .medical-disclaimer-banner .banner-text strong {
+            display: block;
+            font-size: 0.95rem;
+            color: var(--burgundy);
+            margin-bottom: 0.3rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .medical-disclaimer-banner .banner-text p {
+            font-size: 0.82rem;
+            color: #5a3a3e;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .privacy-note {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.78rem;
+            color: #5a5a6a;
+            background: rgba(10, 25, 49, 0.04);
+            border-radius: 8px;
+            padding: 0.6rem 1rem;
+            margin-top: 0.6rem;
+        }
+
+        .privacy-note i {
+            color: var(--deep-emerald);
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        /* Sidebar security notice */
+        .sidebar-security {
+            margin-top: auto;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(212, 175, 55, 0.15);
+            font-size: 0.75rem;
+            color: rgba(229, 228, 226, 0.55);
+            line-height: 1.5;
+        }
+
+        .sidebar-security i {
+            color: rgba(212, 175, 55, 0.5);
+            margin-right: 5px;
+        }
+
+        .sidebar-security a {
+            color: rgba(212, 175, 55, 0.7);
+            text-decoration: none;
+        }
+
+        .sidebar-security a:hover {
+            color: var(--rich-gold);
+        }
+
         /* Responsive Design */
         @media (max-width: 1100px) {
             .sidebar {
@@ -1119,6 +1202,13 @@
             <span>Reports</span>
         </a>
             </div>
+
+            <!-- Sidebar Security Notice -->
+            <div class="sidebar-security">
+                <div><i class="fas fa-lock"></i> Local dev: HTTP only</div>
+                <div style="margin-top:4px;">Deploy with HTTPS to protect patient data in transit.</div>
+                <div style="margin-top:6px;"><i class="fas fa-shield-alt"></i> Data stored locally &mdash; never shared.</div>
+            </div>
         </div>
 
         <!-- Main Content -->
@@ -1127,6 +1217,20 @@
                 <div class="welcome">
                     <h1>Welcome to HeartTune AI</h1>
                     <p>Your premium health intelligence platform powered by advanced AI</p>
+                </div>
+            </div>
+
+            <!-- Medical Disclaimer Banner -->
+            <div class="medical-disclaimer-banner" role="alert" aria-label="Medical disclaimer">
+                <div class="banner-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                <div class="banner-text">
+                    <strong>Medical Disclaimer &amp; Privacy Notice</strong>
+                    <p>This tool is for <strong>educational and informational purposes only</strong> and is <strong>not a substitute for professional medical advice</strong>, diagnosis, or treatment. Always consult a qualified healthcare provider with any questions regarding your health.
+                    Health data you enter (age, gender, vitals) is processed <strong>locally on this server</strong> and is not transmitted to third parties.</p>
+                    <div class="privacy-note">
+                        <i class="fas fa-user-shield"></i>
+                        <span>Your data remains on this device. No personal health information is shared externally.</span>
+                    </div>
                 </div>
             </div>
 
@@ -1820,17 +1924,17 @@
             const riskFactorsList = document.getElementById('riskFactorsList');
             riskFactorsList.innerHTML = '';
             
-            // Age risk
+            // Age/Sex risk
             let ageRiskLevel = 'low';
             let ageRiskText = '';
             if (formData.Age > 55) {
                 ageRiskLevel = 'high';
-                ageRiskText = 'Your age puts you at higher risk for heart disease. Regular monitoring is recommended.';
+                ageRiskText = `At ${formData.Age} years old, your age is a significant risk factor for cardiovascular disease. Arterial walls naturally stiffen over time.`;
             } else if (formData.Age > 45) {
                 ageRiskLevel = 'moderate';
-                ageRiskText = 'Your age indicates moderate risk. Consider preventive measures.';
+                ageRiskText = `At ${formData.Age} years old, your age presents a moderate baseline risk. Lifestyle modifications are highly effective at this stage.`;
             } else {
-                ageRiskText = 'Your age is currently a low risk factor for heart disease.';
+                ageRiskText = `Your age (${formData.Age}) is currently a low risk factor. Maintain active prevention.`;
             }
             
             riskFactorsList.innerHTML += `
@@ -1839,8 +1943,8 @@
                         <i class="fas fa-birthday-cake"></i>
                     </div>
                     <div class="risk-factor-info">
-                        <h4>Age</h4>
-                        <p>${ageRiskText}</p>
+                        <h4>Age &amp; Demographics</h4>
+                        <p>${ageRiskText} (Sex: ${formData.Sex === 1 ? 'Male' : 'Female'})</p>
                     </div>
                 </div>
             `;
@@ -1850,12 +1954,12 @@
             let bpRiskText = '';
             if (formData.BP > 140) {
                 bpRiskLevel = 'high';
-                bpRiskText = 'Your blood pressure is in the hypertensive range, significantly increasing heart disease risk.';
+                bpRiskText = `Resting Blood Pressure of ${formData.BP} mmHg is in the Stage 2 Hypertensive range. This significantly increases stress on coronary arteries.`;
             } else if (formData.BP > 120) {
                 bpRiskLevel = 'moderate';
-                bpRiskText = 'Your blood pressure is elevated, indicating moderate risk.';
+                bpRiskText = `Resting Blood Pressure of ${formData.BP} mmHg is in the Prehypertensive / Elevated range. Early lifestyle adjustments are recommended.`;
             } else {
-                bpRiskText = 'Your blood pressure is within normal range.';
+                bpRiskText = `Blood Pressure is normal at ${formData.BP} mmHg.`;
             }
             
             riskFactorsList.innerHTML += `
@@ -1875,12 +1979,12 @@
             let cholRiskText = '';
             if (formData.Cholesterol > 240) {
                 cholRiskLevel = 'high';
-                cholRiskText = 'Your cholesterol level is high, increasing plaque buildup risk in arteries.';
+                cholRiskText = `Serum cholesterol is high at ${formData.Cholesterol} mg/dl. This accelerates coronary plaque buildup and atherosclerosis.`;
             } else if (formData.Cholesterol > 200) {
                 cholRiskLevel = 'moderate';
-                cholRiskText = 'Your cholesterol is borderline high, indicating moderate risk.';
+                cholRiskText = `Serum cholesterol is borderline high at ${formData.Cholesterol} mg/dl. Diet modifications should be prioritized.`;
             } else {
-                cholRiskText = 'Your cholesterol level is within desirable range.';
+                cholRiskText = `Serum cholesterol is in the desirable range at ${formData.Cholesterol} mg/dl.`;
             }
             
             riskFactorsList.innerHTML += `
@@ -1889,97 +1993,144 @@
                         <i class="fas fa-vial"></i>
                     </div>
                     <div class="risk-factor-info">
-                        <h4>Cholesterol</h4>
+                        <h4>Serum Cholesterol</h4>
                         <p>${cholRiskText}</p>
                     </div>
                 </div>
             `;
+
+            // Advanced Cardiac Markers Risk
+            let cardiacRiskLevel = 'low';
+            let cardiacRiskText = [];
             
+            if (formData.Number_of_vessels_fluro > 0) {
+                cardiacRiskLevel = 'high';
+                cardiacRiskText.push(`${formData.Number_of_vessels_fluro} major vessel(s) showed significant narrowing or blockage under fluoroscopy.`);
+            }
+            if (formData.Thallium === 7) {
+                cardiacRiskLevel = 'high';
+                cardiacRiskText.push("Thallium stress test shows a Reversible Defect, indicating active exercise-induced heart muscle ischemia.");
+            } else if (formData.Thallium === 6) {
+                cardiacRiskLevel = 'high';
+                cardiacRiskText.push("Thallium stress test shows a Fixed Defect, indicating localized scar tissue or a past silent myocardial infarction.");
+            }
+            if (formData.ST_depression > 1.5) {
+                cardiacRiskLevel = 'high';
+                cardiacRiskText.push(`Significant ST segment depression of ${formData.ST_depression} mm was observed under stress (slope type: ${formData.Slope_of_ST === 0 ? 'Downsloping' : formData.Slope_of_ST === 1 ? 'Flat' : 'Upsloping'}).`);
+            }
+            if (formData.Exercise_angina === 1) {
+                cardiacRiskLevel = 'high';
+                cardiacRiskText.push("Exercise-induced angina (chest pain under exertion) was reported.");
+            }
+
+            if (cardiacRiskText.length > 0) {
+                riskFactorsList.innerHTML += `
+                    <div class="risk-factor ${cardiacRiskLevel}">
+                        <div class="risk-factor-icon">
+                            <i class="fas fa-heartbeat"></i>
+                        </div>
+                        <div class="risk-factor-info">
+                            <h4>Specialized Cardiac Findings</h4>
+                            <p>${cardiacRiskText.join(' ')}</p>
+                        </div>
+                    </div>
+                `;
+            }
+
             // Generate personalized recommendations
             const recommendationsList = document.getElementById('recommendationsList');
             recommendationsList.innerHTML = '';
             
-            // Always include these general recommendations
-            recommendationsList.innerHTML += `
-                <li class="recommendation-item">
-                    <div class="recommendation-icon">
-                        <i class="fas fa-heartbeat"></i>
-                    </div>
-                    <div class="recommendation-content">
-                        <h4>Regular Health Checkups</h4>
-                        <p>Schedule annual physical exams with your healthcare provider to monitor your heart health and risk factors.</p>
-                    </div>
-                </li>
-                <li class="recommendation-item">
-                    <div class="recommendation-icon">
-                        <i class="fas fa-apple-alt"></i>
-                    </div>
-                    <div class="recommendation-content">
-                        <h4>Heart-Healthy Diet</h4>
-                        <p>Focus on fruits, vegetables, whole grains, lean proteins, and healthy fats. Limit sodium, saturated fats, and added sugars.</p>
-                    </div>
-                </li>
-            `;
+            // 1. Critical Medical Management
+            if (isHighRisk) {
+                let medHtml = `
+                    <li class="recommendation-item">
+                        <div class="recommendation-icon" style="background-color: var(--burgundy);">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                        <div class="recommendation-content">
+                            <h4>Immediate Cardiologist Consultation</h4>
+                            <p>Based on your elevated risk status and clinical markers, we recommend arranging a diagnostic review with a cardiologist. ` +
+                            (formData.Number_of_vessels_fluro > 0 ? `They will review the fluoroscopy details highlighting ${formData.Number_of_vessels_fluro} narrowed major vessel(s). ` : '') +
+                            (formData.Thallium === 7 ? 'The reversible thallium defect indicates active ischemia that needs targeted medical management.' : '') +
+                            `</p>
+                        </div>
+                    </li>
+                `;
+                recommendationsList.innerHTML += medHtml;
+            } else {
+                recommendationsList.innerHTML += `
+                    <li class="recommendation-item">
+                        <div class="recommendation-icon">
+                            <i class="fas fa-heartbeat"></i>
+                        </div>
+                        <div class="recommendation-content">
+                            <h4>Routine Cardiovascular Screening</h4>
+                            <p>Maintain your healthy baseline. Schedule a annual physical checkup to monitor lipids, resting heart rate, and metabolic panels.</p>
+                        </div>
+                    </li>
+                `;
+            }
             
-            // Blood pressure specific recommendations
+            // 2. Blood pressure specific recommendations
             if (formData.BP > 120) {
                 recommendationsList.innerHTML += `
                     <li class="recommendation-item">
-                        <div class="recommendation-icon">
+                        <div class="recommendation-icon" style="background-color: ${formData.BP > 140 ? 'var(--burgundy)' : 'var(--bronze)'};">
                             <i class="fas fa-hand-holding-medical"></i>
                         </div>
                         <div class="recommendation-content">
-                            <h4>Blood Pressure Management</h4>
+                            <h4>Blood Pressure Calibration</h4>
                             <p>${formData.BP > 140 ? 
-                                'Consult with your doctor about medication options and monitor your BP regularly.' : 
-                                'Consider lifestyle changes like reducing sodium intake and increasing physical activity to manage your BP.'}</p>
+                                'Consult your physician regarding pharmacotherapy (e.g., ACE inhibitors, ARBs) and strictly limit daily sodium intake to under 1,500 mg.' : 
+                                'Reduce sodium intake, prioritize potassium-rich foods, and adopt stress reduction techniques to help normalize elevated blood pressure.'}</p>
                         </div>
                     </li>
                 `;
             }
             
-            // Cholesterol specific recommendations
+            // 3. Cholesterol specific recommendations
             if (formData.Cholesterol > 200) {
                 recommendationsList.innerHTML += `
                     <li class="recommendation-item">
-                        <div class="recommendation-icon">
+                        <div class="recommendation-icon" style="background-color: ${formData.Cholesterol > 240 ? 'var(--burgundy)' : 'var(--bronze)'};">
                             <i class="fas fa-seedling"></i>
                         </div>
                         <div class="recommendation-content">
-                            <h4>Cholesterol Control</h4>
+                            <h4>Targeted Lipids Lowering</h4>
                             <p>${formData.Cholesterol > 240 ? 
-                                'Discuss statin therapy with your doctor and focus on a diet low in saturated fats.' : 
-                                'Increase soluble fiber intake and consider plant sterols to help manage cholesterol levels.'}</p>
+                                'A lipid-lowering medical therapy evaluation is advised. Minimize saturated fats and eliminate trans fats entirely from your diet.' : 
+                                'Increase soluble fiber intake (from oats, beans, lentils) and consider plant sterols (2g daily) to help naturally reduce borderline cholesterol.'}</p>
                         </div>
                     </li>
                 `;
             }
             
-            // Blood sugar specific recommendations
+            // 4. Blood sugar specific recommendations
             if (formData.FBS_over_120 === 1) {
                 recommendationsList.innerHTML += `
                     <li class="recommendation-item">
-                        <div class="recommendation-icon">
+                        <div class="recommendation-icon" style="background-color: var(--bronze);">
                             <i class="fas fa-candy-cane"></i>
                         </div>
                         <div class="recommendation-content">
-                            <h4>Blood Sugar Monitoring</h4>
-                            <p>Your fasting blood sugar is elevated. Consider reducing refined carbohydrates and increasing physical activity. Discuss diabetes screening with your doctor.</p>
+                            <h4>Glycemic Index Control &amp; HbA1c screening</h4>
+                            <p>Fasting blood sugar above 120 mg/dl suggests impaired glucose tolerance. Obtain an HbA1c blood test and minimize consumption of simple carbs and high-glycemic foods.</p>
                         </div>
                     </li>
                 `;
             }
             
-            // Exercise recommendations based on angina and max HR
-            if (formData.Exercise_angina === 1) {
+            // 5. Exercise recommendations based on angina, EKG and max HR
+            if (formData.Exercise_angina === 1 || formData.Thallium === 7 || formData.ST_depression > 1.5) {
                 recommendationsList.innerHTML += `
                     <li class="recommendation-item">
-                        <div class="recommendation-icon">
+                        <div class="recommendation-icon" style="background-color: var(--burgundy);">
                             <i class="fas fa-running"></i>
                         </div>
                         <div class="recommendation-content">
-                            <h4>Exercise Guidance</h4>
-                            <p>You experience exercise-induced angina. Consult with a cardiologist before starting any new exercise program. Consider supervised cardiac rehabilitation.</p>
+                            <h4>Prescribed/Supervised Exercise Only</h4>
+                            <p>Because you show active signs of exertional ischemia (angina, ST depression, or reversible thallium defects), <strong>avoid high-intensity self-guided training</strong>. Discuss structured, medically supervised cardiac rehabilitation with your doctor before starting any exercise program.</p>
                         </div>
                     </li>
                 `;
@@ -1990,22 +2141,37 @@
                             <i class="fas fa-walking"></i>
                         </div>
                         <div class="recommendation-content">
-                            <h4>Regular Physical Activity</h4>
-                            <p>Aim for at least 150 minutes of moderate-intensity exercise per week, such as brisk walking, cycling, or swimming.</p>
+                            <h4>Regular Aerobic Training</h4>
+                            <p>Aim for at least 150 minutes of moderate-intensity aerobic exercise (such as brisk walking, swimming, or light cycling) weekly. Your estimated target heart rate is ${Math.round((220 - formData.Age) * 0.6)} to ${Math.round((220 - formData.Age) * 0.75)} bpm.</p>
                         </div>
                     </li>
                 `;
             }
             
-            // Stress management
+            // 6. EKG/Hypertrophy Specifics
+            if (formData.EKG_results === 2) {
+                recommendationsList.innerHTML += `
+                    <li class="recommendation-item">
+                        <div class="recommendation-icon" style="background-color: var(--bronze);">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <div class="recommendation-content">
+                            <h4>Left Ventricular Hypertrophy Management</h4>
+                            <p>EKG findings suggest LVH (thickening of the heart wall). This is commonly caused by chronic, uncontrolled high blood pressure. Reversing LVH requires strict blood pressure normalization and close monitoring with echocardiograms.</p>
+                        </div>
+                    </li>
+                `;
+            }
+
+            // 7. Stress & Lifestyle Management
             recommendationsList.innerHTML += `
                 <li class="recommendation-item">
                     <div class="recommendation-icon">
                         <i class="fas fa-spa"></i>
                     </div>
                     <div class="recommendation-content">
-                        <h4>Stress Management</h4>
-                        <p>Practice stress-reduction techniques like meditation, deep breathing, or yoga to help lower blood pressure and reduce heart disease risk.</p>
+                        <h4>Cardiovascular Stress Mitigation</h4>
+                        <p>Incorporate stress-reduction practices (deep breathing exercises, regular sleep cycles, mindfulness) to lower cortisol levels and baseline arterial tension.</p>
                     </div>
                 </li>
             `;
