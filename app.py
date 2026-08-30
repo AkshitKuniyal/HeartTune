@@ -19,6 +19,10 @@ from fallback_model import FallbackModel
 # Import model utilities
 from model_utils import load_model_artifacts, preprocess_input, prepare_features
 
+# Choose writable database location for Vercel Serverless environment
+IS_VERCEL = os.environ.get('VERCEL') == '1' or 'AWS_LAMBDA_FUNCTION_NAME' in os.environ
+DB_PATH = '/tmp/heart_reports.db' if IS_VERCEL else 'heart_reports.db'
+
 app = Flask(__name__)
 
 # Global variables for model artifacts
@@ -128,7 +132,7 @@ def initialize_model():
 
 def init_db():
     try:
-        conn = sqlite3.connect('heart_reports.db')
+        conn = sqlite3.connect(DB_PATH)
         c = conn.cursor()
         c.execute('''
             CREATE TABLE IF NOT EXISTS reports (
@@ -150,7 +154,7 @@ def init_db():
 
 def check_db():
     try:
-        conn = sqlite3.connect('heart_reports.db')
+        conn = sqlite3.connect(DB_PATH)
         c = conn.cursor()
         c.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='reports'")
         table_exists = c.fetchone() is not None
@@ -164,7 +168,7 @@ def store_report(patient_data, probability, prediction, model_type):
     try:
         print(f"📝 Attempting to store report: prediction={prediction}, probability={probability}")
         
-        conn = sqlite3.connect('heart_reports.db')
+        conn = sqlite3.connect(DB_PATH)
         c = conn.cursor()
         
         # Verify table exists
@@ -199,7 +203,7 @@ def store_report(patient_data, probability, prediction, model_type):
             conn.close()
 
 def get_all_reports():
-    conn = sqlite3.connect('heart_reports.db')
+    conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute('SELECT * FROM reports ORDER BY timestamp DESC')
     reports = c.fetchall()
@@ -218,7 +222,7 @@ def get_all_reports():
     return formatted_reports
 
 def get_report_by_id(report_id):
-    conn = sqlite3.connect('heart_reports.db')
+    conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute('SELECT * FROM reports WHERE id = ?', (report_id,))
     report = c.fetchone()
@@ -496,7 +500,7 @@ def AI():
 def delete_report(report_id):
     """Delete a specific report"""
     try:
-        conn = sqlite3.connect('heart_reports.db')
+        conn = sqlite3.connect(DB_PATH)
         c = conn.cursor()
         
         # Check if report exists
@@ -524,7 +528,7 @@ def delete_report(report_id):
 def debug_db():
     """Debug endpoint to check database status"""
     try:
-        conn = sqlite3.connect('heart_reports.db')
+        conn = sqlite3.connect(DB_PATH)
         c = conn.cursor()
         
         # Check table structure
@@ -545,7 +549,7 @@ def debug_db():
             'table_structure': table_info,
             'total_reports': count,
             'latest_reports': latest_reports,
-            'db_file_exists': os.path.exists('heart_reports.db')
+            'db_file_exists': os.path.exists(DB_PATH)
         })
         
     except Exception as e:
@@ -557,8 +561,8 @@ init_db()
 # Verify database was created
 if not check_db():
     print("❌ Database setup failed! Creating fresh database...")
-    if os.path.exists('heart_reports.db'):
-        os.remove('heart_reports.db')
+    if os.path.exists(DB_PATH):
+        os.remove(DB_PATH)
     init_db()
 
 # Initialize model
